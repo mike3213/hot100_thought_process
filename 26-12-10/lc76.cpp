@@ -3,51 +3,76 @@ using namespace std;
 
 /**
  * 解题思路：
- *  暴力解法：每次遍历找到最大值，复杂度为 O((n - k) * k) = O(nk)。
- *  模拟暴力解法过程，发现每次移动窗口后，最右边两个数不变，最左边移除，然后加入新元素。
- *  利用这个特点减少重复遍历的元素。
- *  对于这种动态取最大值的问题，能否考虑使用大顶堆？单调栈？单调双端队列？动态规划？。
- *  能不能保存最大值，直接查找降为O(1)。
- *   
+ *  暴力求解，双指针滑动窗口，动态规划。
+ *  因为是求最小子串，按子串长度遍历较好，对于暴力求解。
+ *  对于双指针使用情形的问题条件
+ *  对于对向双指针，问题通常要满足 1.有可比较的量 2.问题具有单调性，指针的移动具有单调性。
+ *  对于同向双指针，也就是滑动窗口，问题通常要满足 1.连续子序列 2.窗口内的性质可以增量维护。
  */
 
 class Solution {
 public:
-    vector<int> maxSlidingWindow(vector<int>& nums, int k) {
-        int n = nums.size();
-        vector<int> res(n - k + 1, 0);
-        deque<int> dq;
-        for(int i = 0; i <= n - k; ++i) {
-            if(i <= k - 1) {
-                while(!dq.empty() && dq.back() <= nums[i]) {
-                    dq.pop_back();
-                }
-                
-                dq.push_back(nums[i]);
-                
-                if(i == k - 1) {
-                    res.emplace_back(dq.front());
-                }
-            } else {
-                int remove = nums[i - 1];
-                for(auto it = dq.begin(); it != dq.end(); ++it) {
-                    if(*it == remove) {
-                        dq.erase(it);
-                        break;
+    string minWindow(string s, string t) {
+        int n1 = s.size(), n2 = t.size();
+        int res = n1 + 100;
+        int start = -1;
+
+        vector<int> cnt(52, 0);
+        for(int i = 0; i < n2; ++i) {
+            doCnt(cnt, t[i], 1);
+        }
+
+        int left = 0, right = 0;
+        vector<int> curCnt(52, 0);
+        for(; right < n1; ++right) {
+            doCnt(curCnt, s[right], 1);
+            if(right - left + 1 >= n2) {
+                bool flag = isSatisfied(curCnt, cnt);
+                if(flag) {
+                    while(left <= right && isSatisfied(curCnt, cnt)) {
+                        doCnt(curCnt, s[left], -1);
+                        left++;
+                    }
+                    left--;
+                    doCnt(curCnt, s[left], 1);
+                    int curLen = right - left + 1;
+                    if(res > curLen) {
+                        res = curLen;
+                        start = left;
                     }
                 }
-                while(!dq.empty() && dq.back() <= nums[i]) {
-                    dq.pop_back();
-                }
-                dq.emplace_back(nums[i]);
+            }
+        }
+        if(start != - 1)
+            return s.substr(start, res);
+        else
+            return "";
+    }
 
-                res.emplace_back(dq.front());
+    bool isSatisfied(const vector<int>& curCnt, const vector<int>& cnt) {
+        bool res = true;
+        for(int i = 0; i < 52; ++i) {
+            if(curCnt[i] < cnt[i]) {
+                res = false;
+                break;
             }
         }
         return res;
     }
+
+    void doCnt(vector<int>& cnt, const char& ch, int diff) {
+        if(ch >= 'a' && ch <= 'z') {
+            cnt[ch - 'a'] += diff;
+        } else {
+            cnt[ch - 'A' + 26] += diff;
+        }
+    }
+
 };
 
 int main(void) {
+    Solution sol;
+    string s = "cabwefgewcwaefgcf", t = "cae";
+    sol.minWindow(s, t);
     return 0;
 }
