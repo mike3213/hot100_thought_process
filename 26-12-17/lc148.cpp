@@ -22,38 +22,53 @@ public:
         //栈模拟
         struct Frame {
             ListNode* head;
+            ListNode* part1;
+            ListNode* part2;
             int state;
             ListNode* leftRet;
             ListNode* rightRet;
-            Frame(ListNode *head, bool visited, ListNode *leftRet, ListNode *rightRet)
-            : head(head), state(state), leftRet(leftRet), rightRet(rightRet){};
+            Frame(ListNode *h, ListNode *p1, ListNode *p2, int s, ListNode *lR, ListNode *rR)
+            : head(h), part1(p1), part2(p2), state(s), leftRet(lR), rightRet(rR){};
         };
         
         stack<Frame> st;
-        st.emplace(head, 0, nullptr, nullptr);
+        st.emplace(head, nullptr, nullptr, 0, nullptr, nullptr);
         ListNode *ret = nullptr;
 
         while(!st.empty()) {
             Frame &f = st.top();
             
             if(f.state == 0) {
-                ListNode *part1 = f.head;
-                ListNode *part2 = mid(f.head);
-                //st.emplace(part2, 0, nullptr, nullptr);
-                st.emplace(part1, 0, nullptr, nullptr);
+                f.part1 = f.head;
+                f.part2 = mid(f.head);
+
+                if(f.head == nullptr) {
+                    
+                }
+                st.emplace(f.part1, nullptr, nullptr, 0, nullptr, nullptr);
                 
                 f.state = 1;
             } else if(f.state == 1) {
-                
-
+                st.emplace(f.part2, nullptr, nullptr, 0, nullptr, nullptr);
 
                 f.state = 2;
             } else {
+                ret = merge(f.leftRet, f.rightRet);
+                st.pop();
 
+                if(!st.empty()) {
+                    Frame &parent = st.top();
+
+                    if(parent.state == 1) {
+                        parent.leftRet = ret;
+                    } else {
+                        parent.rightRet = ret;
+                    }
+                }
             }
         }
 
-        return head;
+        return ret;
     }
 
     ListNode *mid(ListNode *head) {
