@@ -22,8 +22,41 @@ struct TreeNode {
  *  关键点，如果当前节点知道自己右边有没有节点，就可以判断是否将其加入res,
  *  如何判断当前节点右边有没有节点呢？
  *  考虑有右子树就先遍历右子树？
+ *  如果递归时，先递归右子树，那么天然地就形成了从最右层到次右层这样一种关系。
+ *  当次层高度高于它的最高右层时，它是最右节点。
+ *  所以，要不考虑使用一个标记数组，若该层的最右节点被标记，说明该层所有其他节点都不考虑
+ *  当递归遍历到新的未标记的层时，才加入答案，因为是先递归右子树，所以当前必然是
+ *  未遍历的所有节点中最右的节点。
+ *  进一步优化？ 能不能只传递一个变量，记录当前已标记的最高层，只有高于该层才加入答案。
+ *  !!!注意：maxHeight需要所有节点共享，所以取引用，引用递归外变量。
  */
 
+
+class Solution {
+public:
+    vector<int> rightSideView(TreeNode* root) {
+        vector<int> res;
+        res.reserve(100);
+    }
+
+    void dfs(TreeNode *root, int height, int &maxHeight, vector<int> &res) {
+        if(root == nullptr) {
+            return ;
+        }
+
+        if(height > maxHeight) {
+            res.emplace_back(root->val);
+            maxHeight = height;
+        }
+
+        dfs(root->right, height + 1, maxHeight, res);
+        dfs(root->left, height + 1, maxHeight, res);
+
+    }
+    
+};
+
+/** 
 class Solution {
 public:
     vector<int> rightSideView(TreeNode* root) {
@@ -56,7 +89,7 @@ public:
         return res;
     }
 };
-
+*/
 int main(void) {
     return 0;
 }
