@@ -17,7 +17,7 @@ public:
         while(true) {
             for(int i = 0; i < m; ++i) {
                 for(int j = 0; j < n; ++j) {
-                    if(grid[i][j] == '2') {
+                    if(grid[i][j] == 2) {
                         rot.emplace_back(i, j);
                     }
                 }
@@ -42,7 +42,7 @@ public:
             for(int j = 0; j < 4; ++j) {
                 int x = rot[i].first + directions[j][0];
                 int y = rot[i].second + directions[j][1];
-                if(x >= 0 && x < m && y >= 0 && y < n && grid[x][y] == '1') {
+                if(x >= 0 && x < m && y >= 0 && y < n && grid[x][y] == 1) {
                     grid[x][y] = '2';
                     rot.emplace_back(x, y);
                 }
