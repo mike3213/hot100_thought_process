@@ -13,6 +13,51 @@ using namespace std;
 class Solution {
 public:
     vector<int> topKFrequent(vector<int>& nums, int k) {
+        int n = nums.size();
+        unordered_map<int, int> record;
+        record.reserve(n);
+        for(auto& it : nums) {
+            record[it]++;
+        }
+
+        
+
+        /*堆排序
+        auto func = [](const pair<int, int>& p1, const pair<int, int>& p2){
+            return p1.second > p2.second;
+        };
+
+        priority_queue<pair<int, int>, vector<pair<int, int>>, decltype(func)> pq(func);
+        
+        unordered_map<int, int> record;
+        record.reserve(nums.size());
+        for(auto& it : nums) {
+            record[it]++;
+        }
+
+        for(const auto& it : record) {
+            if(pq.size() < k)
+                pq.emplace(it);
+            else {
+                pq.emplace(it);
+                pq.pop();   
+            }
+        }
+
+        vector<int> res;
+        res.reserve(k);
+
+        while(!pq.empty()) {
+            res.push_back(pq.top().first);
+            pq.pop();
+        }
+        
+        return res;
+        */
+    }
+};
+
+/*桶排序
         unordered_map<int, int> record;
         record.reserve(nums.size());
 
@@ -30,9 +75,9 @@ public:
         vector<int> res;
         res.reserve(k);
 
-        for(int i = bucket.size(); i >= 0; --i) {
+        for(int i = (int)bucket.size() - 1; i >= 0; --i) {
             if(bucket[i].size() > 0) {
-                res.insert(bucket[i].begin(), bucket[i].end());
+                res.insert(res.end(), bucket[i].begin(), bucket[i].end());
                 if(res.size() == k) {
                     break;
                 }
@@ -40,8 +85,7 @@ public:
         }
 
         return res;
-    }
-};
+        */
 
 int main(void) {
     return 0;
